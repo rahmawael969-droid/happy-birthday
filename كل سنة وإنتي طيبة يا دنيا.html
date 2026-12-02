@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كل سنة وإنتي طيبة يا دنيا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3b2415;--brown:#5a3a22;--olive:#6b6b2a;--beige:#ecdcb8;--oil:#1c1710;--gold:#e3b23c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--bg);color:var(--beige);font-family:Cairo,Tahoma,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;min-height:100vh}
+.frame{position:relative;width:min(100%,640px);border:6px solid var(--oil);box-shadow:0 0 0 4px var(--olive)}
+canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:rgba(28,23,16,.88)}
+.ov.w{background:rgba(28,23,16,.6)}
+.ov[hidden],.bar[hidden],#fix[hidden]{display:none}
+h1{font-size:clamp(22px,6vw,34px);margin:0;font-weight:900;color:var(--gold)}
+p{margin:0;line-height:1.8;font-size:clamp(15px,3.8vw,20px)}
+.fr{font-family:'Press Start 2P',monospace;font-size:clamp(8px,2.2vw,11px);line-height:2;direction:ltr}
+button{font:900 clamp(16px,3.8vw,20px) Cairo,sans-serif;background:var(--olive);color:var(--beige);border:4px solid var(--oil);padding:10px 22px;cursor:pointer;box-shadow:4px 4px 0 var(--oil)}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--oil)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bar{width:min(100%,640px);height:20px;border:4px solid var(--oil);background:var(--brown);box-sizing:border-box}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s steps(5)}
+</style></head><body>
+<div class="frame"><canvas id="c" width="160" height="100" aria-label="مهندسة أوتوترونكس بتصلح عربية وجنبها قطة سودا"></canvas>
+<div class="ov" id="start"><h1>المهندسة دنيا 🔧</h1><p>في عربية عطلانة في الورشة…<br>تعالي نصلّحها سوا</p><button id="go">يلا نبدأ</button></div>
+<div class="ov w" id="win" hidden><h1>بحبك يا دنيا ❤</h1><p>كل سنة وإنتي طيبة</p><div class="fr">kol sana w enty tayba<br>ya doina</div><button id="again">🔊 تاني</button></div></div>
+<div class="bar" id="bar" hidden><i id="fill"></i></div>
+<button id="fix" hidden>🔧 صلّحي العربية</button>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+const C={wall:'#ecdcb8',wall2:'#d9c597',floor:'#5a3a22',floor2:'#47301c',oil:'#1c1710',olive:'#6b6b2a',olive2:'#8a8a3c',skin:'#d99a6c',hair:'#2a1a10',gold:'#e3b23c',steel:'#9a9078',glass:'#b9c9bd'};
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+let prog=0,done=false,t=0,fixT=0,parts=[];
+function scene(){
+ R(0,0,160,80,C.wall);for(let i=0;i<160;i+=16)R(i,0,1,80,C.wall2);
+ R(10,10,28,22,C.oil);R(12,12,24,18,done?'#f3e6a8':C.glass);R(23,12,2,18,C.oil);R(12,20,24,2,C.oil);
+ R(52,16,40,3,C.floor);R(56,10,3,6,C.olive);R(62,8,3,8,C.steel);R(68,11,6,5,C.gold);R(78,9,4,7,C.olive2);
+ R(120,10,24,18,C.floor);R(122,12,20,14,C.olive);R(128,16,8,6,C.wall);R(131,18,2,2,C.oil);
+ R(0,80,160,20,C.floor);for(let i=0;i<160;i+=20)R(i,80,1,20,C.floor2);R(0,80,160,2,C.oil);
+ if(done){x.globalAlpha=.25+.1*Math.sin(t/6);R(104,58,40,10,C.gold);x.globalAlpha=1}
+ R(20,58,84,16,C.olive);R(20,58,84,2,C.olive2);R(36,46,40,12,C.olive);R(40,49,14,9,C.glass);R(58,49,14,9,C.glass);
+ R(20,72,84,3,C.oil);R(102,60,3,4,done?C.gold:C.steel);R(20,60,2,4,'#8b2d1a');
+ for(let i=0;i<10;i++)R(88+i,56-i*1.6,4,3,C.olive2);
+ R(90,58,12,5,C.oil);R(92,56,3,2,C.steel);R(97,56,4,2,done?C.gold:C.steel);
+ [30,76].forEach(a=>{R(a,70,14,13,C.oil);R(a+4,74,6,5,C.steel)});
+ if(!done)for(let i=0;i<4;i++){const f=((t*.6+i*10)%30)/30;x.globalAlpha=.6*(1-f);R(94+Math.sin((t+i*9)/8)*3+i*2,54-f*26,4,4,'#8a8a8a')}
+ x.globalAlpha=1;
+ // Donia
+ const d=done?Math.abs(Math.sin(t/5))*3:0,b=fixT>0?Math.sin(t*.6)*2:0,Y=v=>v-d,sw=Math.sin(t/7)*1.5;
+ R(116,Y(76),5,4,C.oil);R(123,Y(76),5,4,C.oil);R(116,Y(64),5,12,C.olive);R(123,Y(64),5,12,C.olive);
+ R(115,Y(54),14,12,C.olive);R(118,Y(56),8,6,C.olive2);R(121,Y(58),2,2,C.gold);R(113,Y(54),3,7,C.wall);R(128,Y(54),2,7,C.wall);
+ R(116,Y(43),12,11,C.skin);R(115,Y(46),2,8,C.hair);R(127,Y(46),2,6,C.hair);R(129+sw,Y(47),3,8,C.hair);
+ R(115,Y(40),14,4,C.olive2);R(111,Y(43),5,2,C.olive);
+ R(118,Y(48),1,2,C.oil);R(122,Y(48),1,2,C.oil);R(118,Y(51),done?5:3,1,'#8b2d1a');
+ if(done){R(111,Y(44),3,11,C.skin);R(110,Y(40),5,2,C.steel)}
+ else{R(107,Y(56+b),7,3,C.skin);R(100,Y(55+b),8,2,C.steel);R(98,Y(54+b),3,4,C.steel)}
+ // cat
+ const w=Math.round(Math.sin(t/8)*2),bl=t%140<5;
+ R(140,70,10,10,'#15110d');R(141,64,10,7,'#15110d');R(141,62,2,3,'#15110d');R(149,62,2,3,'#15110d');
+ R(143,67,2,1,bl?'#15110d':C.gold);R(147,67,2,1,bl?'#15110d':C.gold);R(142,71,8,1,C.olive2);
+ R(150,76,6,2,'#15110d');R(154,71+w,2,6,'#15110d');R(140,79,3,1,'#15110d');
+ // particles
+ parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--;R(p.x,p.y,p.s,p.s,p.c)});
+}
+function burst(n,px,py,cols,g,sp){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*sp,vy:-Math.random()*sp,g,l:40+Math.random()*40,s:1+(Math.random()*2|0),c:cols[i%cols.length]})}
+(function loop(){t++;if(fixT>0)fixT--;scene();requestAnimationFrame(loop)})();
+let ac;const A=()=>ac||(ac=new(window.AudioContext||window.webkitAudioContext)());
+function tone(f,d,at=0,type='square',v=.05){try{const a=A(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt||'دنيا');u.lang='ar-EG';u.rate=.9;u.pitch=1.25;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function song(){let a=0;[[392,.25],[392,.25],[440,.5],[392,.5],[523,.5],[494,.9]].forEach(n=>{tone(n[0],n[1]*.9,a,'triangle',.12);a+=n[1]})}
+$('go').onclick=()=>{$('start').hidden=true;$('bar').hidden=false;$('fix').hidden=false;tone(330,.15);say('دنيا');};
+function fix(){if(done||$('start').hidden===false)return;prog=Math.min(100,prog+20);$('fill').style.width=prog+'%';fixT=22;
+ tone(160+prog*4,.12);tone(90,.1,.05,'sawtooth');burst(14,96,56,[C.gold,'#fff3c0',C.steel],.12,2.4);if(prog>=100)win()}
+$('fix').onclick=fix;cv.onclick=fix;
+function win(){done=true;$('fix').hidden=true;$('bar').hidden=true;
+ tone(110,.5,0,'sawtooth',.08);tone(330,.3,.4);tone(330,.3,.8);
+ setTimeout(song,1200);setTimeout(()=>say(),2000);
+ setTimeout(()=>{$('win').hidden=false;for(let k=0;k<6;k++)setTimeout(()=>burst(30,Math.random()*160,0,[C.gold,C.olive2,C.wall,C.floor,'#15110d'],.08,1.2),k*350)},1500)}
+$('again').onclick=()=>{say();song();burst(60,80,0,[C.gold,C.olive2,C.wall,C.floor],.08,2)};
+</script></body></html>
